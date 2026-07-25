@@ -1,0 +1,24 @@
+# PÉLDA -- ezt nem önálló workflow-ként kell felvenni, hanem a MEGLÉVŐ
+# GitHub Pages deploy workflow-d utolsó lépéseként kell beilleszteni,
+# miután a deploy sikeresen lefutott (pl. a "Deploy to Pages" step után).
+#
+# Előfeltétel: az onboarding script beállítja a repo-szintű
+# TRELLO_DONE_LIST_ID variable-t (Settings -> Secrets and variables ->
+# Actions -> Variables), mert ez projektenként állandó, nem taskonként
+# változó érték, ezért nem kell a dispatch payloadban utaztatni.
+#
+# A trello kártya azonosítóját a merge commit üzenetéből nyerjük ki,
+# amit a claude-task.yml a PR törzsébe írt bele
+# ("Trello-Card-Id: <id>" sor formájában).
+
+      - name: Trello kártya azonosító kinyerése a commit üzenetből
+        id: extract-card
+        run: |
+          CARD_ID=$(git log -1 --pretty=%B | grep -oP 'Trello-Card-Id:\s*\K\S+' || true)
+          echo "card_id=$CARD_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Trello kártya lezárása (Done)
+        if: steps.extract-card.outputs.card_id != ''
+        run: |
+          curl -sf -X PUT \
+            "https://api.trello.com/1/cards/${{ steps.extract-card.outputs.card_id }}?idList=${{ vars.TRELLO_DONE_LIST_ID }}&key=${{ secrets.TRELLO_API_KEY }}&token=${{ secrets.TRELLO_TOKEN }}"
