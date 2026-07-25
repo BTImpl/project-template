@@ -12,7 +12,7 @@ on:
 jobs:
   run-task:
     # Cseréld le <org>-ot a saját GitHub org/felhasználóneveddre.
-    uses: BTImpl/claude-kanban-workflows/.github/workflows/claude-task.yml@main
+    uses: BTImpl/central-workflows/.github/workflows/claude-task.yml@main
     with:
       task_title: ${{ github.event.client_payload.title }}
       task_description: ${{ github.event.client_payload.description }}
