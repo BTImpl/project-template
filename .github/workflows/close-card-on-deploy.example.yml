@@ -22,3 +22,14 @@
         run: |
           curl -sf -X PUT \
             "https://api.trello.com/1/cards/${{ steps.extract-card.outputs.card_id }}?idList=${{ vars.TRELLO_DONE_LIST_ID }}&key=${{ secrets.TRELLO_API_KEY }}&token=${{ secrets.TRELLO_TOKEN }}"
+
+# a jobs is valahogy igy kell kinezzen
+# jobs:
+#  build-and-deploy:
+#    runs-on: ubuntu-latest
+#    permissions:
+#      contents: write
+#      pull-requests: read
+#    env:
+#      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+ 
