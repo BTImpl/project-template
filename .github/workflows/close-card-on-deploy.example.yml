@@ -15,8 +15,13 @@
         id: extract-card
         run: |
           PR_NUMBER=$(git log -1 --pretty=%B | grep -oP '#\K[0-9]+' | head -1 || true)
+          CARD_ID=""
           if [ -n "$PR_NUMBER" ]; then
-            CARD_ID=$(gh pr view "$PR_NUMBER" --json body -q .body | grep -oP 'Trello-Card-Id:\s*\K\S+' || true)
+            PR_BODY=$(curl -sf -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}/pulls/$PR_NUMBER" \
+              | python3 -c "import sys,json; print(json.load(sys.stdin).get('body') or '')")
+            CARD_ID=$(echo "$PR_BODY" | grep -oP 'Trello-Card-Id:\s*\K\S+' || true)
           fi
           echo "card_id=$CARD_ID" >> "$GITHUB_OUTPUT"
 
@@ -33,6 +38,5 @@
 #    permissions:
 #      contents: write
 #      pull-requests: read
-#    env:
-#      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+
  
